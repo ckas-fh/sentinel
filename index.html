@@ -1,323 +1,787 @@
-import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Users, FileText, Shield, TrendingUp, Clock, AlertCircle, ChevronDown } from 'lucide-react';
-
-const Sentinel = () => {
-  const [timeframe, setTimeframe] = useState('week');
-
-  // Mock data
-  const complianceScore = 97.2;
-  const totalPartners = 2847;
-  const activeAudits = 12;
-  const pendingActions = 8;
-  
-  const metrics = [
-    {
-      label: 'Compliance Score',
-      value: `${complianceScore}%`,
-      change: '+2.1%',
-      trend: 'up',
-      icon: Shield,
-      status: 'good'
-    },
-    {
-      label: 'Active Partners',
-      value: totalPartners.toLocaleString(),
-      change: '+124',
-      trend: 'up',
-      icon: Users,
-      status: 'good'
-    },
-    {
-      label: 'Active Audits',
-      value: activeAudits,
-      change: '3 due this week',
-      trend: 'neutral',
-      icon: FileText,
-      status: 'neutral'
-    },
-    {
-      label: 'Action Items',
-      value: pendingActions,
-      change: '2 urgent',
-      trend: 'down',
-      icon: AlertCircle,
-      status: 'warning'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel - Healthcare Compliance Monitoring</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-  ];
-
-  const auditData = [
-    { id: 'AUD-2847', partner: 'Bay Area Transport', type: 'Background Check', status: 'Complete', compliance: 100, dueDate: 'Nov 12', risk: 'Low' },
-    { id: 'AUD-2846', partner: 'Metro Medical Rides', type: 'HIPAA Audit', status: 'In Progress', compliance: 85, dueDate: 'Nov 15', risk: 'Low' },
-    { id: 'AUD-2845', partner: 'CareConnect Transit', type: 'Fraud Monitoring', status: 'Review', compliance: 92, dueDate: 'Nov 10', risk: 'Medium' },
-    { id: 'AUD-2844', partner: 'Northern Healthcare Transport', type: 'Training Verification', status: 'Complete', compliance: 100, dueDate: 'Nov 8', risk: 'Low' },
-    { id: 'AUD-2843', partner: 'Southside NEMT', type: 'Background Check', status: 'Pending', compliance: 78, dueDate: 'Nov 9', risk: 'High' },
-    { id: 'AUD-2842', partner: 'Express Health Rides', type: 'HIPAA Audit', status: 'In Progress', compliance: 88, dueDate: 'Nov 18', risk: 'Low' }
-  ];
-
-  const trainingData = [
-    { module: 'HIPAA Privacy & Security', completion: 94, required: 100, overdue: 18 },
-    { module: 'Fraud, Waste & Abuse', completion: 97, required: 100, overdue: 9 },
-    { module: 'Background Check Protocols', completion: 89, required: 100, overdue: 32 },
-    { module: 'Emergency Procedures', completion: 91, required: 100, overdue: 26 }
-  ];
-
-  const alertsData = [
-    { id: 1, severity: 'high', message: 'Southside NEMT - Missing background check documentation', time: '2 hours ago', category: 'Audit' },
-    { id: 2, severity: 'medium', message: '32 partners overdue on Background Check training module', time: '4 hours ago', category: 'Training' },
-    { id: 3, severity: 'medium', message: 'Potential duplicate billing detected - Investigation required', time: '6 hours ago', category: 'Fraud' },
-    { id: 4, severity: 'low', message: 'Q4 compliance report generation scheduled for Nov 15', time: '1 day ago', category: 'Reporting' }
-  ];
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Complete': return 'text-green-600 bg-green-50';
-      case 'In Progress': return 'text-blue-600 bg-blue-50';
-      case 'Review': return 'text-yellow-600 bg-yellow-50';
-      case 'Pending': return 'text-red-600 bg-red-50';
-      default: return 'text-gray-600 bg-gray-50';
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f9fafb;
+      color: #111827;
     }
-  };
-
-  const getRiskColor = (risk) => {
-    switch (risk) {
-      case 'Low': return 'text-green-600 bg-green-50';
-      case 'Medium': return 'text-yellow-600 bg-yellow-50';
-      case 'High': return 'text-red-600 bg-red-50';
-      default: return 'text-gray-600 bg-gray-50';
+    
+    .header {
+      background-color: #000;
+      color: #fff;
+      padding: 32px 48px;
     }
-  };
-
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case 'high': return 'border-l-red-500 bg-red-50';
-      case 'medium': return 'border-l-yellow-500 bg-yellow-50';
-      case 'low': return 'border-l-gray-300 bg-gray-50';
-      default: return 'border-l-gray-300 bg-gray-50';
+    
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-  };
+    
+    h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    
+    .subtitle {
+      color: #9ca3af;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+    
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #1f2937;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      color: #fff;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px 40px 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+    }
+    
+    select:hover {
+      background-color: #374151;
+    }
+    
+    select:focus {
+      border-color: #4b5563;
+    }
+    
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 48px;
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .metric-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    
+    .metric-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    
+    .metric-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .icon-green { background-color: #d1fae5; }
+    .icon-green svg { stroke: #059669; }
+    .icon-gray { background-color: #f3f4f6; }
+    .icon-gray svg { stroke: #6b7280; }
+    .icon-red { background-color: #fee2e2; }
+    .icon-red svg { stroke: #dc2626; }
+    
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+    
+    .metric-label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    
+    .metric-change {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .change-green { color: #059669; }
+    .change-gray { color: #6b7280; }
+    .change-red { color: #dc2626; }
+    
+    .section {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      margin-bottom: 32px;
+    }
+    
+    .section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .alert {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      border-left: 4px solid;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    
+    .alert:last-child {
+      border-bottom: none;
+    }
+    
+    .alert-high {
+      border-left-color: #dc2626;
+      background-color: #fef2f2;
+    }
+    
+    .alert-medium {
+      border-left-color: #f59e0b;
+      background-color: #fffbeb;
+    }
+    
+    .alert-low {
+      border-left-color: #d1d5db;
+      background-color: #f9fafb;
+    }
+    
+    .alert-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+    
+    .badge-high {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .badge-medium {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .badge-low {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+    
+    .alert-category {
+      color: #6b7280;
+      font-size: 12px;
+    }
+    
+    .alert-message {
+      font-size: 14px;
+      font-weight: 500;
+      margin: 4px 0;
+    }
+    
+    .alert-time {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    
+    .alert-button {
+      background: none;
+      border: none;
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    
+    .alert-button:hover {
+      color: #111827;
+    }
+    
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    thead {
+      background-color: #f9fafb;
+    }
+    
+    th {
+      padding: 12px 24px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b7280;
+    }
+    
+    td {
+      padding: 16px 24px;
+      font-size: 14px;
+      border-top: 1px solid #e5e7eb;
+    }
+    
+    tr:hover {
+      background-color: #f9fafb;
+    }
+    
+    .partner-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    
+    .partner-id {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .status-complete {
+      background-color: #d1fae5;
+      color: #059669;
+    }
+    
+    .status-progress {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+    
+    .status-review {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-pending {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .score-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .score-track {
+      width: 64px;
+      height: 8px;
+      background-color: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .score-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+    
+    .score-green { background-color: #10b981; }
+    .score-yellow { background-color: #f59e0b; }
+    .score-red { background-color: #ef4444; }
+    
+    .score-value {
+      font-weight: 500;
+      font-size: 13px;
+    }
+    
+    .risk-low {
+      background-color: #d1fae5;
+      color: #059669;
+    }
+    
+    .risk-medium {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .risk-high {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .training-item {
+      margin-bottom: 24px;
+    }
+    
+    .training-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .training-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .training-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .training-overdue {
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 4px;
+    }
+    
+    .training-stats {
+      text-align: right;
+    }
+    
+    .training-percent {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    
+    .training-target {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background-color: #e5e7eb;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s;
+    }
+    
+    .fraud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      padding: 24px;
+    }
+    
+    .fraud-stat {
+      text-align: center;
+    }
+    
+    .fraud-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .fraud-label {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    
+    @media (max-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+      
+      .fraud-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div>
+        <h1>Sentinel</h1>
+        <div class="subtitle">Healthcare Compliance Monitoring</div>
+      </div>
+      <div>
+        <select>
+          <option>Last 24 Hours</option>
+          <option selected>Last 7 Days</option>
+          <option>Last 30 Days</option>
+          <option>Last Quarter</option>
+        </select>
+      </div>
+    </div>
+  </div>
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-black text-white px-8 py-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Sentinel</h1>
-              <p className="text-gray-400 mt-1">Healthcare Compliance Monitoring</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <select 
-                  value={timeframe}
-                  onChange={(e) => setTimeframe(e.target.value)}
-                  className="appearance-none bg-gray-900 text-white border border-gray-700 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-1 focus:ring-gray-500 cursor-pointer hover:bg-gray-800 transition-colors"
-                  style={{ backgroundImage: 'none' }}
-                >
-                  <option value="day">Last 24 Hours</option>
-                  <option value="week">Last 7 Days</option>
-                  <option value="month">Last 30 Days</option>
-                  <option value="quarter">Last Quarter</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-              </div>
-            </div>
-          </div>
+  <div class="container">
+    <!-- Key Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon icon-green">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+          </svg>
         </div>
+        <div class="metric-value">97.2%</div>
+        <div class="metric-label">Compliance Score</div>
+        <div class="metric-change change-green">+2.1%</div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-8 py-8">
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          {metrics.map((metric, idx) => {
-            const Icon = metric.icon;
-            return (
-              <div key={idx} className="bg-white rounded-lg p-6 border border-gray-200">
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`p-3 rounded-lg ${
-                    metric.status === 'good' ? 'bg-green-50' :
-                    metric.status === 'warning' ? 'bg-red-50' :
-                    'bg-gray-50'
-                  }`}>
-                    <Icon className={`w-5 h-5 ${
-                      metric.status === 'good' ? 'text-green-600' :
-                      metric.status === 'warning' ? 'text-red-600' :
-                      'text-gray-600'
-                    }`} />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-1">{metric.value}</div>
-                <div className="text-sm text-gray-600 mb-2">{metric.label}</div>
-                <div className={`text-xs font-medium ${
-                  metric.trend === 'up' && metric.status === 'good' ? 'text-green-600' :
-                  metric.trend === 'up' && metric.status === 'warning' ? 'text-red-600' :
-                  'text-gray-600'
-                }`}>
-                  {metric.change}
-                </div>
-              </div>
-            );
-          })}
+      <div class="metric-card">
+        <div class="metric-icon icon-green">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
         </div>
+        <div class="metric-value">2,847</div>
+        <div class="metric-label">Active Partners</div>
+        <div class="metric-change change-green">+124</div>
+      </div>
 
-        {/* Alerts */}
-        <div className="bg-white rounded-lg border border-gray-200 mb-8">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Active Alerts</h2>
+      <div class="metric-card">
+        <div class="metric-icon icon-gray">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+        <div class="metric-value">12</div>
+        <div class="metric-label">Active Audits</div>
+        <div class="metric-change change-gray">3 due this week</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-red">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+        </div>
+        <div class="metric-value">8</div>
+        <div class="metric-label">Action Items</div>
+        <div class="metric-change change-red">2 urgent</div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Active Alerts</h2>
+      </div>
+      
+      <div class="alert alert-high">
+        <div>
+          <div>
+            <span class="alert-badge badge-high">HIGH</span>
+            <span class="alert-category">Audit</span>
           </div>
-          <div className="divide-y divide-gray-200">
-            {alertsData.map((alert) => (
-              <div key={alert.id} className={`px-6 py-4 border-l-4 ${getSeverityColor(alert.severity)}`}>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-1">
-                      <span className={`text-xs font-medium px-2 py-1 rounded ${
-                        alert.severity === 'high' ? 'bg-red-100 text-red-700' :
-                        alert.severity === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                        'bg-gray-200 text-gray-700'
-                      }`}>
-                        {alert.severity.toUpperCase()}
-                      </span>
-                      <span className="text-xs text-gray-500">{alert.category}</span>
-                    </div>
-                    <p className="text-sm text-gray-900 font-medium">{alert.message}</p>
-                    <p className="text-xs text-gray-500 mt-1">{alert.time}</p>
+          <div class="alert-message">Southside NEMT - Missing background check documentation</div>
+          <div class="alert-time">2 hours ago</div>
+        </div>
+        <button class="alert-button">View</button>
+      </div>
+
+      <div class="alert alert-medium">
+        <div>
+          <div>
+            <span class="alert-badge badge-medium">MEDIUM</span>
+            <span class="alert-category">Training</span>
+          </div>
+          <div class="alert-message">32 partners overdue on Background Check training module</div>
+          <div class="alert-time">4 hours ago</div>
+        </div>
+        <button class="alert-button">View</button>
+      </div>
+
+      <div class="alert alert-medium">
+        <div>
+          <div>
+            <span class="alert-badge badge-medium">MEDIUM</span>
+            <span class="alert-category">Fraud</span>
+          </div>
+          <div class="alert-message">Potential duplicate billing detected - Investigation required</div>
+          <div class="alert-time">6 hours ago</div>
+        </div>
+        <button class="alert-button">View</button>
+      </div>
+
+      <div class="alert alert-low">
+        <div>
+          <div>
+            <span class="alert-badge badge-low">LOW</span>
+            <span class="alert-category">Reporting</span>
+          </div>
+          <div class="alert-message">Q4 compliance report generation scheduled for Nov 15</div>
+          <div class="alert-time">1 day ago</div>
+        </div>
+        <button class="alert-button">View</button>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="two-column">
+      <!-- Active Audits -->
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Active Audits</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Partner</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Score</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="partner-name">Bay Area Transport</div>
+                <div class="partner-id">AUD-2847</div>
+              </td>
+              <td>Background Check</td>
+              <td><span class="status-badge status-complete">Complete</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-green" style="width: 100%"></div>
                   </div>
-                  <button className="text-sm text-gray-600 hover:text-gray-900 font-medium ml-4">
-                    View
-                  </button>
+                  <span class="score-value">100%</span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          {/* Active Audits */}
-          <div className="bg-white rounded-lg border border-gray-200">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">Active Audits</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Partner</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {auditData.map((audit) => (
-                    <tr key={audit.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900">{audit.partner}</div>
-                        <div className="text-xs text-gray-500">{audit.id}</div>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{audit.type}</td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(audit.status)}`}>
-                          {audit.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">
-                            <div 
-                              className={`h-2 rounded-full ${
-                                audit.compliance >= 90 ? 'bg-green-500' :
-                                audit.compliance >= 80 ? 'bg-yellow-500' :
-                                'bg-red-500'
-                              }`}
-                              style={{ width: `${audit.compliance}%` }}
-                            />
-                          </div>
-                          <span className="text-sm font-medium text-gray-700">{audit.compliance}%</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskColor(audit.risk)}`}>
-                          {audit.risk}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Training Completion */}
-          <div className="bg-white rounded-lg border border-gray-200">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">Training Compliance</h2>
-            </div>
-            <div className="p-6">
-              <div className="space-y-6">
-                {trainingData.map((training, idx) => (
-                  <div key={idx}>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex-1">
-                        <div className="text-sm font-medium text-gray-900">{training.module}</div>
-                        <div className="text-xs text-gray-500 mt-1">
-                          {training.overdue > 0 && (
-                            <span className="text-red-600">{training.overdue} partners overdue</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-bold text-gray-900">{training.completion}%</div>
-                        <div className="text-xs text-gray-500">of {training.required}%</div>
-                      </div>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-3">
-                      <div 
-                        className={`h-3 rounded-full transition-all ${
-                          training.completion >= 95 ? 'bg-green-500' :
-                          training.completion >= 90 ? 'bg-yellow-500' :
-                          'bg-red-500'
-                        }`}
-                        style={{ width: `${training.completion}%` }}
-                      />
-                    </div>
+              </td>
+              <td><span class="status-badge risk-low">Low</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="partner-name">Metro Medical Rides</div>
+                <div class="partner-id">AUD-2846</div>
+              </td>
+              <td>HIPAA Audit</td>
+              <td><span class="status-badge status-progress">In Progress</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-yellow" style="width: 85%"></div>
                   </div>
-                ))}
+                  <span class="score-value">85%</span>
+                </div>
+              </td>
+              <td><span class="status-badge risk-low">Low</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="partner-name">CareConnect Transit</div>
+                <div class="partner-id">AUD-2845</div>
+              </td>
+              <td>Fraud Monitoring</td>
+              <td><span class="status-badge status-review">Review</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-green" style="width: 92%"></div>
+                  </div>
+                  <span class="score-value">92%</span>
+                </div>
+              </td>
+              <td><span class="status-badge risk-medium">Medium</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="partner-name">Northern Healthcare Transport</div>
+                <div class="partner-id">AUD-2844</div>
+              </td>
+              <td>Training Verification</td>
+              <td><span class="status-badge status-complete">Complete</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-green" style="width: 100%"></div>
+                  </div>
+                  <span class="score-value">100%</span>
+                </div>
+              </td>
+              <td><span class="status-badge risk-low">Low</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="partner-name">Southside NEMT</div>
+                <div class="partner-id">AUD-2843</div>
+              </td>
+              <td>Background Check</td>
+              <td><span class="status-badge status-pending">Pending</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-red" style="width: 78%"></div>
+                  </div>
+                  <span class="score-value">78%</span>
+                </div>
+              </td>
+              <td><span class="status-badge risk-high">High</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="partner-name">Express Health Rides</div>
+                <div class="partner-id">AUD-2842</div>
+              </td>
+              <td>HIPAA Audit</td>
+              <td><span class="status-badge status-progress">In Progress</span></td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track">
+                    <div class="score-fill score-yellow" style="width: 88%"></div>
+                  </div>
+                  <span class="score-value">88%</span>
+                </div>
+              </td>
+              <td><span class="status-badge risk-low">Low</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Training Compliance -->
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Training Compliance</h2>
+        </div>
+        <div style="padding: 24px;">
+          <div class="training-item">
+            <div class="training-header">
+              <div>
+                <div class="training-name">HIPAA Privacy & Security</div>
+                <div class="training-overdue">18 partners overdue</div>
+              </div>
+              <div class="training-stats">
+                <div class="training-percent">94%</div>
+                <div class="training-target">of 100%</div>
               </div>
             </div>
+            <div class="progress-bar">
+              <div class="progress-fill score-yellow" style="width: 94%"></div>
+            </div>
           </div>
-        </div>
 
-        {/* Fraud Monitoring Summary */}
-        <div className="bg-white rounded-lg border border-gray-200">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Fraud, Waste & Abuse Monitoring</h2>
+          <div class="training-item">
+            <div class="training-header">
+              <div>
+                <div class="training-name">Fraud, Waste & Abuse</div>
+                <div class="training-overdue">9 partners overdue</div>
+              </div>
+              <div class="training-stats">
+                <div class="training-percent">97%</div>
+                <div class="training-target">of 100%</div>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill score-green" style="width: 97%"></div>
+            </div>
           </div>
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-gray-900">3</div>
-                <div className="text-sm text-gray-600 mt-1">Active Investigations</div>
+
+          <div class="training-item">
+            <div class="training-header">
+              <div>
+                <div class="training-name">Background Check Protocols</div>
+                <div class="training-overdue">32 partners overdue</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-gray-900">127</div>
-                <div className="text-sm text-gray-600 mt-1">Flagged Transactions</div>
+              <div class="training-stats">
+                <div class="training-percent">89%</div>
+                <div class="training-target">of 100%</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-green-600">$43.2K</div>
-                <div className="text-sm text-gray-600 mt-1">Prevented Losses</div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill score-red" style="width: 89%"></div>
+            </div>
+          </div>
+
+          <div class="training-item">
+            <div class="training-header">
+              <div>
+                <div class="training-name">Emergency Procedures</div>
+                <div class="training-overdue">26 partners overdue</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-gray-900">0.04%</div>
-                <div className="text-sm text-gray-600 mt-1">Fraud Rate</div>
+              <div class="training-stats">
+                <div class="training-percent">91%</div>
+                <div class="training-target">of 100%</div>
               </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill score-yellow" style="width: 91%"></div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
-};
 
-export default Sentinel;
+    <!-- Fraud Monitoring -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Fraud, Waste & Abuse Monitoring</h2>
+      </div>
+      <div class="fraud-grid">
+        <div class="fraud-stat">
+          <div class="fraud-value">3</div>
+          <div class="fraud-label">Active Investigations</div>
+        </div>
+        <div class="fraud-stat">
+          <div class="fraud-value">127</div>
+          <div class="fraud-label">Flagged Transactions</div>
+        </div>
+        <div class="fraud-stat">
+          <div class="fraud-value" style="color: #059669;">$43.2K</div>
+          <div class="fraud-label">Prevented Losses</div>
+        </div>
+        <div class="fraud-stat">
+          <div class="fraud-value">0.04%</div>
+          <div class="fraud-label">Fraud Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
